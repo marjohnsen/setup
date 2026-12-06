@@ -1,91 +1,87 @@
-#--------------------------#
-#         execute          #
-#--------------------------#
+# Sway config, based on the Debian default (/etc/sway/config).
+# Read `man 5 sway` for a complete reference.
 
-exec pkill mako
-exec mako &
-
-#--------------------------#
-#        Variables         #
-#--------------------------#
-
+### Variables
 set $mod Mod4
 set $left h
 set $down j
 set $up k
 set $right l
 set $term kitty
-set $menu rofi -show drun -theme style.rasi
+set $menu wmenu-run
+set $status ~/.config/sway/status.sh
 
-#--------------------------#
-#       Appearance         #
-#--------------------------#
+include /etc/sway/config-vars.d/*
 
-# Corners
-corner_radius 10
+### Appearance
+font pango:JetBrainsMono Nerd Font 10
+output * bg #282828 solid_color
+# No title bar, only a line around the window
+default_border pixel 2
+default_floating_border pixel 2
+# Dark mode for Firefox and GTK applications
+exec gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+exec gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 
-# Gaps
-gaps inner 10
+### Input
+# $mod+i or a click on KB in the bar switches the layout
+input type:keyboard {
+    xkb_layout no,us
+}
+input type:touchpad {
+    tap enabled
+    dwt enabled
+}
 
-# Border
-default_border none
+### Idle: lock after 5 minutes, screen off after 10, lock before sleep
+exec swayidle -w \
+    timeout 300 'swaylock -f -c 282828' \
+    timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f -c 282828'
 
-# Opacity
-for_window [app_id=".*"] opacity 0.9
+### Background programs: notifications, password prompts, USB drives,
+### night light from 20:00 to 07:00, clipboard history
+exec swaync
+exec lxpolkit
+exec udiskie
+exec wlsunset -S 07:00 -s 20:00
+exec wl-paste --watch cliphist store
 
-# Blur
-blur on
-blur_xray off
-blur_passes 2
-blur_radius 5
+### Floating window for the menus that a click on the bar opens
+for_window [app_id="bar-menu"] floating enable, resize set 800 500
 
-# Shadows
-shadows on
-shadows_on_csd on
-shadow_blur_radius 20
-shadow_color #0000007F
-
-# Dimming inactive windows
-default_dim_inactive 0.3
-dim_inactive_colors.unfocused #000000FF
-dim_inactive_colors.urgent #900000FF
-
-# Scratchpad settings
-scratchpad_minimize disable
-
-# Wallpaper
-output * bg ~/.config/sway/scripts/wallpaper.jpg fill
-
-#--------------------------#
-#     Key Bindings         #
-#--------------------------#
-
-
-# Basics
+### Key bindings: basics
 bindsym $mod+Return exec $term
 bindsym $mod+Shift+q kill
 bindsym $mod+d exec $menu
+bindsym $mod+t exec thunar
+bindsym $mod+Escape exec swaylock -f -c 282828
+bindsym $mod+n exec swaync-client -t -sw
+bindsym $mod+c exec sel=$(cliphist list | wmenu -l 15) && printf '%s' "$sel" | cliphist decode | wl-copy
 floating_modifier $mod normal
 bindsym $mod+Shift+c reload
-bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway?' -B 'Yes' 'swaymsg exit'
-bindsym $mod+Shift+m exec sh $HOME/.config/sway/scripts/switch.sh
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
-# Focus movement
+### Key bindings: focus and move
 bindsym $mod+$left focus left
 bindsym $mod+$down focus down
 bindsym $mod+$up focus up
 bindsym $mod+$right focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
 
-# Window movement
 bindsym $mod+Shift+$left move left
 bindsym $mod+Shift+$down move down
 bindsym $mod+Shift+$up move up
 bindsym $mod+Shift+$right move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
 
-#--------------------------#
-#        Workspaces        #
-#--------------------------#
-
+### Key bindings: workspaces
 bindsym $mod+1 workspace number 1
 bindsym $mod+2 workspace number 2
 bindsym $mod+3 workspace number 3
@@ -108,51 +104,66 @@ bindsym $mod+Shift+8 move container to workspace number 8
 bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+Shift+0 move container to workspace number 10
 
-#--------------------------#
-#         Layouts          #
-#--------------------------#
-
+### Key bindings: layout
 bindsym $mod+b splith
 bindsym $mod+v splitv
 bindsym $mod+s layout stacking
 bindsym $mod+w layout tabbed
 bindsym $mod+e layout toggle split
 bindsym $mod+f fullscreen
-bindsym $mod+tab focus mode_toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
 bindsym $mod+a focus parent
 
-#--------------------------#
-#       Scratchpad         #
-#--------------------------#
+### Key bindings: scratchpad
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
 
-bindsym $mod+minus move scratchpad
-bindsym $mod+equal floating toggle
-bindsym $mod+space scratchpad show
-
-#--------------------------#
-#      Resize Mode         #
-#--------------------------#
-
+### Key bindings: resize
 mode "resize" {
     bindsym $left resize shrink width 10px
     bindsym $down resize grow height 10px
     bindsym $up resize shrink height 10px
     bindsym $right resize grow width 10px
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
 bindsym $mod+r mode "resize"
 
-#--------------------------#
-#          waybar          #
-#--------------------------#
+### Key bindings: sound, media, brightness, power profile, keyboard layout
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && $status refresh
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && $status refresh
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ && $status refresh
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && $status refresh
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym $mod+p exec $status cycle-power
+bindsym $mod+i exec $status cycle-layout
 
-exec $HOME/.config/sway/scripts/switch.sh 0
-include $HOME/.config/sway/bar
+### Key bindings: screenshots
+# Print: select an area and copy it. Shift+Print: save the screen to a file.
+bindsym Print exec grimshot --notify copy area
+bindsym Shift+Print exec grimshot --notify save screen ~/Pictures/screenshots/$(date +%F-%H%M%S).png
 
-#--------------------------#
-#       lock-screen        #
-#--------------------------#
+### Status bar
+bar {
+    position top
+    status_command exec $status
 
-bindsym $mod+escape exec ~/.config/sway/scripts/lock_screen.sh
+    colors {
+        statusline #ebdbb2
+        background #282828
+        focused_workspace #458588 #458588 #ebdbb2
+        inactive_workspace #282828 #282828 #a89984
+    }
+}
 
+include /etc/sway/config.d/*

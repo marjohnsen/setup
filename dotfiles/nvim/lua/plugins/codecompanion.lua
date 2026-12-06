@@ -1,28 +1,73 @@
 return {
   {
     "olimorris/codecompanion.nvim",
-    version = "^18.0.0",
+    version = "*",
+
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter",
     },
 
     opts = {
-      display = {
-        diff = {
-          provider = "inline",
-          provider_opts = {
-            inline = { layout = "buffer" },
-          },
+      adapters = {
+        http = {
+          copilot = function()
+            return require("codecompanion.adapters").extend("copilot", {
+              schema = {
+                temperature = {
+                  enabled = function()
+                    return false
+                  end,
+                },
+              },
+            })
+          end,
         },
       },
 
       interactions = {
         chat = {
+          adapter = {
+            name = "copilot",
+            model = "claude-fable-5.2",
+          },
+
+          opts = {
+            system_prompt = function(ctx)
+              return ctx.default_system_prompt
+                .. [[
+Follow repository conventions.
+Prioritize correctness, simplicity, and maintainability.
+Apply KISS, YAGNI, and DRY pragmatically.
+Prefer explicit contracts and predictable behaviour.
+Understand existing decisions before changing them.
+Address root causes, not symptoms.
+Avoid speculative abstractions and unrelated changes.
+Verify assumptions against source code.
+Verify changes with relevant tests.
+Use ASD-STE100-inspired technical English.
+Apply BLUF to explanations.
+Distinguish facts, assumptions, and recommendations.
+]]
+            end,
+          },
+
+          sessions = {
+            enabled = true,
+            autosave = true,
+            continuous_save = true,
+          },
+
           tools = {
             opts = {
-              default_tools = {
-                "full_stack_dev",
+              default_tools = { "agent", "web_search", "fetch_webpage" },
+            },
+
+            groups = {
+              agent = {
+                opts = {
+                  ignore_system_prompt = false,
+                },
               },
             },
 
@@ -41,19 +86,22 @@ return {
         },
       },
 
-      -- Global rules for all repositories
       rules = {
-        global = {
-          description = "Global CodeCompanion instructions",
+        default = {
+          description = "Repository instructions",
           files = {
-            "~/Repositories/codecompanion_system_prompt.md",
+            { path = "AGENTS.md", parser = "claude" },
           },
         },
 
         opts = {
           chat = {
             enabled = true,
-            autoload = "global",
+            autoload = "default",
+          },
+
+          inline = {
+            autoload = "default",
           },
         },
       },
@@ -67,7 +115,14 @@ return {
       { "<leader>av", "<cmd>CodeCompanionChat Add<CR>", mode = "v", desc = "CodeCompanion Add to Chat" },
       { "<leader>ae", ":'<,'>CodeCompanion /explain<CR>", mode = "v", desc = "Explain selection" },
       { "<leader>af", ":'<,'>CodeCompanion /fix<CR>", mode = "v", desc = "Fix selection" },
-      { "<leader>at", ":'<,'>CodeCompanion /tests<CR>", mode = "v", desc = "Generate tests" },
+      { "<leader>at", ":'<,'>CodeCompanion Write unit tests for this code<CR>", mode = "v", desc = "Generate tests" },
+      {
+        "<leader>as",
+        function()
+          require("codecompanion").sessions()
+        end,
+        desc = "CodeCompanion Saved Sessions",
+      },
     },
   },
 }

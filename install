@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# smith - run a profile's setup scripts in dependency order.
+# install - run a profile's setup scripts in dependency order.
 #
 # Layout:
 #   profiles/<profile>/<script>.sh   setup scripts; optional "# deps: a b" line
@@ -8,20 +8,20 @@
 
 set -euo pipefail
 
-# Locate the repo, following symlinks (e.g. /usr/local/bin/smith).
+# Locate the repo, following symlinks (e.g. /usr/local/bin/install).
 src="${BASH_SOURCE[0]}"
 while [[ -L $src ]]; do
   dir="$(cd "$(dirname "$src")" && pwd -P)"
   src="$(readlink "$src")"
   [[ $src == /* ]] || src="$dir/$src"
 done
-SMITH_ROOT="$(cd "$(dirname "$src")" && pwd -P)"
-export SMITH_ROOT
-export SMITH_TOOLS="$SMITH_ROOT/tools"
-export SMITH_DOTFILES="$SMITH_ROOT/dotfiles"
+SETUP_ROOT="$(cd "$(dirname "$src")" && pwd -P)"
+export SETUP_ROOT
+export SETUP_TOOLS="$SETUP_ROOT/tools"
+export SETUP_DOTFILES="$SETUP_ROOT/dotfiles"
 
 die() {
-  echo "smith: $*" >&2
+  echo "install: $*" >&2
   exit 1
 }
 
@@ -36,12 +36,15 @@ list() {
 
 usage() {
   local p
-  echo "Usage: smith <profile> [script...]"
+  echo "Usage: install [-i|--ignore-deps] <profile> [script...]"
   echo
   echo "Runs the given scripts (default: all) and their dependencies, in order."
   echo
+  echo "Options:"
+  echo "  -i, --ignore-deps  run only the given scripts, in the given order"
+  echo
   echo "Profiles:"
-  for p in "$SMITH_ROOT"/profiles/*/; do
+  for p in "$SETUP_ROOT"/profiles/*/; do
     [[ -d $p ]] && echo "  $(basename "$p"): $(list "$p" | tr '\n' ' ')"
   done
   return 0
@@ -50,29 +53,48 @@ usage() {
 # Depth-first walk that appends a script to $order after its dependencies.
 order=""
 visiting=""
+ignore_deps=false
 resolve() {
   local app=$1 dep
   [[ " $order " != *" $app "* ]] || return 0
   [[ " $visiting " != *" $app "* ]] || die "dependency cycle at '$app'"
   [[ -f $profile/$app.sh ]] || die "no script '$app' in profile '$name'"
   visiting="$visiting $app"
-  for dep in $(sed -n 's/^# deps://p' "$profile/$app.sh"); do
-    resolve "$dep"
-  done
+  if [[ $ignore_deps == false ]]; then
+    for dep in $(sed -n 's/^# deps://p' "$profile/$app.sh"); do
+      resolve "$dep"
+    done
+  fi
   order="$order $app"
 }
 
-case "${1:-help}" in
-help | -h | --help)
+while (($#)); do
+  case "$1" in
+  help | -h | --help)
+    usage
+    exit 0
+    ;;
+  -i | --ignore-deps)
+    ignore_deps=true
+    shift
+    ;;
+  -*) die "unknown option '$1'" ;;
+  *) break ;;
+  esac
+done
+
+if ! (($#)); then
   usage
   exit 0
-  ;;
-esac
+fi
 
 name=$1
 shift
-profile="$SMITH_ROOT/profiles/$name"
+profile="$SETUP_ROOT/profiles/$name"
 [[ -d $profile ]] || die "unknown profile '$name'"
+
+# Without dependencies, the default (all scripts, by name) has no valid order.
+[[ $ignore_deps == false ]] || (($#)) || die "--ignore-deps needs at least one script"
 
 # shellcheck disable=SC2046
 (($#)) || set -- $(list "$profile")

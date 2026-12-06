@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # deps: init
 
-source "$SMITH_TOOLS/prompt.sh"
+source "$SETUP_TOOLS/prompt.sh"
 
 NEW_KEYS=false
 
@@ -19,7 +19,7 @@ setup_ssh_keys() {
   local work_key="$HOME/.ssh/work"
   local private_key="$HOME/.ssh/private"
   local ssh_config="$HOME/.ssh/config"
-  local smith_config="$HOME/.ssh/smith_config"
+  local github_config="$HOME/.ssh/github_config"
 
   regenerate_keys() {
     rm -f "$work_key" "$work_key.pub" "$private_key" "$private_key.pub"
@@ -30,7 +30,6 @@ setup_ssh_keys() {
     echo "Generated SSH keys.."
   }
 
-
   if [[ -f "$work_key" && -f "$private_key" ]]; then
     read -r -p "SSH keys already exist. Do you want to regenerate them? (yes/no)" confirm </dev/tty
     [[ "$confirm" =~ ^[Yy]([Ee][Ss])?$ ]] && regenerate_keys || echo "Keeping existing SSH keys."
@@ -39,7 +38,7 @@ setup_ssh_keys() {
   fi
 
   # Our hosts live in their own file, so the rest of ~/.ssh/config is left alone.
-  cat >"$smith_config" <<EOF
+  cat >"$github_config" <<EOF
 Host work
   HostName github.com
   User git
@@ -50,12 +49,18 @@ Host private
   User git
   IdentityFile ~/.ssh/private
 EOF
-  chmod 600 "$smith_config"
+  chmod 600 "$github_config"
 
   # Include must come before any Host block to apply.
   touch "$ssh_config"
-  if ! grep -qxF 'Include ~/.ssh/smith_config' "$ssh_config"; then
-    printf 'Include ~/.ssh/smith_config\n\n' | cat - "$ssh_config" >"$ssh_config.tmp"
+
+  # One-time cleanup of the old config name. Delete this block after one run.
+  rm -f "$HOME/.ssh/smith_config"
+  grep -vxF 'Include ~/.ssh/smith_config' "$ssh_config" >"$ssh_config.tmp" || true
+  mv "$ssh_config.tmp" "$ssh_config"
+
+  if ! grep -qxF 'Include ~/.ssh/github_config' "$ssh_config"; then
+    printf 'Include ~/.ssh/github_config\n\n' | cat - "$ssh_config" >"$ssh_config.tmp"
     mv "$ssh_config.tmp" "$ssh_config"
   fi
   chmod 600 "$ssh_config"

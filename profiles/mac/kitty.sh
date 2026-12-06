@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # deps: init
 
-source "$SMITH_TOOLS/symlink.sh"
-source "$SMITH_TOOLS/brew.sh"
+source "$SETUP_TOOLS/symlink.sh"
+source "$SETUP_TOOLS/brew.sh"
 
 install_kitty() {
   brew_reinstall --cask kitty
@@ -10,7 +10,7 @@ install_kitty() {
 
 configure_kitty() {
   mkdir -p "$HOME/.config/kitty/"
-  safe_symlink "$SMITH_DOTFILES/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
+  safe_symlink "$SETUP_DOTFILES/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
 }
 
 configure_theme() {

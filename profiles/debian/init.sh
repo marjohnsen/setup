@@ -2,14 +2,31 @@
 
 set -e
 
-source "$SMITH_TOOLS/prompt.sh"
+source "$SETUP_TOOLS/prompt.sh"
 
 NEW_KEY=false
 
-# Personal details are asked for here so they never live in the repo.
-ask_identity() {
-  ask GIT_NAME "Git user name" "$(git config --global user.name 2>/dev/null)"
-  ask GIT_EMAIL "Git email" "$(git config --global user.email 2>/dev/null)"
+setup_sudo() {
+  if command -v sudo >/dev/null && sudo -v; then
+    return 0
+  fi
+
+  local user
+  user=$(id -un)
+
+  echo "sudo is not available for '$user'. Enter the root password to set it up."
+  su - -c "
+    set -e
+    apt-get update
+    apt-get install -y sudo
+    tmp=\$(mktemp)
+    echo '$user ALL=(ALL:ALL) ALL' >\"\$tmp\"
+    /usr/sbin/visudo -cf \"\$tmp\"
+    install -m 0440 -o root -g root \"\$tmp\" /etc/sudoers.d/$user
+    rm -f \"\$tmp\"
+  " </dev/tty
+
+  sudo -v
 }
 
 apt_install() {
@@ -19,15 +36,24 @@ apt_install() {
   # Desktop utils
   sudo apt-get install -y firefox-esr ranger
   # System utils
-  sudo apt-get install -y network-manager
+  sudo apt-get install -y network-manager ca-certificates openssh-client fontconfig
   # CLI utils
-  sudo apt-get install -y wget curl bat git
+  sudo apt-get install -y wget curl git unzip xz-utils tmux ripgrep fd-find fzf
+  # Development tools
+  sudo apt-get install -y build-essential pkg-config pipx nodejs npm
 }
 
-install_node_npm() {
-  echo "Installing Node.js LTS (22.x) and npm..."
-  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-  sudo apt install -y nodejs
+ask_identity() {
+  ask GIT_NAME "Git user name" "$(git config --global user.name 2>/dev/null)"
+  ask GIT_EMAIL "Git email" "$(git config --global user.email 2>/dev/null)"
+}
+
+git_setup() {
+  git config --global user.name "$GIT_NAME"
+  git config --global user.email "$GIT_EMAIL"
+  git config --global core.editor "nvim"
+  git config --global merge.tool nvimdiff
+  git config --global mergetool.nvimdiff.cmd "nvim -d \$LOCAL \$REMOTE \$BASE \$MERGED"
 }
 
 install_fonts() {
@@ -49,14 +75,6 @@ install_fonts() {
   fi
 }
 
-git_setup() {
-  git config --global user.name "$GIT_NAME"
-  git config --global user.email "$GIT_EMAIL"
-  git config --global core.editor "nvim"
-  git config --global merge.tool nvimdiff
-  git config --global mergetool.nvimdiff.cmd "nvim -d \$LOCAL \$REMOTE \$BASE \$MERGED"
-}
-
 generate_ssh_key_pair() {
   KEY_FILE="$HOME/.ssh/id_ed25519"
 
@@ -76,7 +94,6 @@ generate_ssh_key_pair() {
   fi
 }
 
-# A new key only works once it is registered, which only the user can do.
 register_ssh_key() {
   [[ $NEW_KEY == true ]] || return 0
 
@@ -87,9 +104,9 @@ register_ssh_key() {
     "Verify with: ssh -T git@github.com"
 }
 
+setup_sudo
 ask_identity
 apt_install
-install_node_npm
 git_setup
 generate_ssh_key_pair
 register_ssh_key

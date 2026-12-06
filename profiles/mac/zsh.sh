@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # deps: init
 
-source "$SMITH_TOOLS/symlink.sh"
-source "$SMITH_TOOLS/brew.sh"
+source "$SETUP_TOOLS/symlink.sh"
+source "$SETUP_TOOLS/brew.sh"
 
 install_and_setup_zsh() {
   brew_reinstall zsh
@@ -20,7 +20,7 @@ install_and_setup_ohmyzsh() {
 
   sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 
-  safe_symlink "$SMITH_DOTFILES/zsh/mac.zshrc" "$HOME/.zshrc"
+  safe_symlink "$SETUP_DOTFILES/zsh/mac.zshrc" "$HOME/.zshrc"
 }
 
 install_plugins() {

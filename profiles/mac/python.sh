@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # deps: zsh
 
-source "$SMITH_TOOLS/brew.sh"
+source "$SETUP_TOOLS/brew.sh"
 
 install_build_dependencies() {
   brew_reinstall ncurses openssl readline sqlite3 xz zlib tcl-tk pipx

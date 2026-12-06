@@ -3,18 +3,19 @@
 
 set -e
 
-source "$SMITH_TOOLS/symlink.sh"
+source "$SETUP_TOOLS/symlink.sh"
 
 install_zsh() {
   sudo apt-get update
-  sudo apt-get install -y zsh git bat
-  sudo chsh -s /usr/bin/zsh $(logname)
+  sudo apt-get install -y zsh
+  sudo chsh -s /usr/bin/zsh "$(id -un)"
 }
 
 install_ohmyzsh() {
   [ -d "$HOME/.oh-my-zsh" ] && rm -rf "$HOME/.oh-my-zsh"
   git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
-  safe_symlink "$SMITH_DOTFILES/zsh/debian.zshrc" "$HOME/.zshrc"
+  safe_symlink "$SETUP_DOTFILES/zsh/debian.zshrc" "$HOME/.zshrc"
+  safe_symlink "$SETUP_DOTFILES/zsh/debian.zprofile" "$HOME/.zprofile"
 }
 
 install_plugins() {

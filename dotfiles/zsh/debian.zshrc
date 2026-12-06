@@ -1,14 +1,18 @@
-# Oh my zsh 
-export ZSH=$HOME/.oh-my-zsh
-ZSH_THEME="powerlevel10k/powerlevel10k"
-plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-bat)
-source $ZSH/oh-my-zsh.sh
-
 # Powerlevel10k
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
+
+# Oh my zsh 
+export ZSH=$HOME/.oh-my-zsh
+if [[ "$TERM" == "linux" ]]; then #if tty
+    ZSH_THEME="robbyrussell"
+else
+    ZSH_THEME="powerlevel10k/powerlevel10k"
+fi
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-bat)
+source $ZSH/oh-my-zsh.sh
 
 # Terminal
 export TERMINAL=kitty
@@ -35,8 +39,3 @@ function nvimvenv {
 
 alias nvim=nvimvenv
 alias vi=nvim
-
-# swayfx
-export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-export WLR_BACKENDS=drm
-export WLR_SESSION=seatd

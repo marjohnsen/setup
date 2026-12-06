@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$SMITH_TOOLS/brew.sh"
+source "$SETUP_TOOLS/brew.sh"
 
 install_brew() {
   xcode-select -p &>/dev/null || xcode-select --install

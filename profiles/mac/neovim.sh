@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # deps: python
 
-source "$SMITH_TOOLS/symlink.sh"
-source "$SMITH_TOOLS/brew.sh"
+source "$SETUP_TOOLS/symlink.sh"
+source "$SETUP_TOOLS/brew.sh"
 
 brew_install() {
   brew_reinstall imagemagick ghostscript pkg-config lazygit tmux tree-sitter-cli
@@ -31,7 +31,7 @@ install_neovim() {
 }
 
 setup_lazyvim() {
-  safe_symlink "$SMITH_DOTFILES/nvim" "$HOME/.config/nvim"
+  safe_symlink "$SETUP_DOTFILES/nvim" "$HOME/.config/nvim"
 }
 
 setup_nvim_pyenv() {

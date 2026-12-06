@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # deps: python
 
-source "$SMITH_TOOLS/symlink.sh"
+source "$SETUP_TOOLS/symlink.sh"
 
 install_dependencies() {
   LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*')
@@ -10,10 +10,22 @@ install_dependencies() {
   sudo install lazygit /usr/local/bin
   rm -rf lazygit lazygit.tar.gz
 
+  sudo apt-get update
   sudo apt-get build-dep -y neovim
-  sudo apt-get install -y ripgrep fd-find fzf wl-clipboard texlive biber latexmk fuse imagemagick tmux
 
-  pipx install jupytext & pipx ensurepath
+  sudo apt-get install -y \
+    wl-clipboard \
+    texlive \
+    biber \
+    latexmk \
+    fuse \
+    imagemagick \
+    libmagickwand-dev \
+    luarocks \
+    lua5.1 \
+    liblua5.1-0-dev
+
+  pipx install jupytext markitdown && pipx ensurepath
 
   sudo npm install -g neovim
 }
@@ -33,7 +45,7 @@ install_neovim() {
 }
 
 setup_lazyvim() {
-  safe_symlink "$SMITH_DOTFILES/nvim" "$HOME/.config/nvim"
+  safe_symlink "$SETUP_DOTFILES/nvim" "$HOME/.config/nvim"
 }
 
 setup_nvim_pyenv() {
