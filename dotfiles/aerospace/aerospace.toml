@@ -21,15 +21,14 @@ alt-shift-j = 'move down'
 alt-shift-k = 'move up'
 alt-shift-l = 'move right'
 
-alt-x = 'split horizontal'
-alt-y = 'split vertical'
+alt-b = 'split horizontal'
+alt-v = 'split vertical'
 
 alt-f = 'fullscreen'
 
 alt-s = 'layout v_accordion'
 alt-w = 'layout h_accordion'
 alt-e = 'layout tiles horizontal vertical'
-
 
 
 alt-shift-space = 'layout floating tiling'
@@ -65,3 +64,4 @@ k = 'resize height -50'
 l = 'resize width +50'
 enter = 'mode main'
 esc = 'mode main'
+
