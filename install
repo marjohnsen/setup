@@ -8,7 +8,8 @@
 
 set -euo pipefail
 
-# Locate the repo, following symlinks (e.g. /usr/local/bin/install).
+# Locate the repo, following symlinks. Do not link this script as "install" on PATH:
+# that name shadows the system install command.
 src="${BASH_SOURCE[0]}"
 while [[ -L $src ]]; do
   dir="$(cd "$(dirname "$src")" && pwd -P)"

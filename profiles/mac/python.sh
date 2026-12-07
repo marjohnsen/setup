@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # deps: zsh
 
+set -o pipefail
+
 source "$SETUP_TOOLS/brew.sh"
 
 install_build_dependencies() {
@@ -9,7 +11,7 @@ install_build_dependencies() {
 
 install_pyenv() {
   rm -rf "$HOME/.pyenv"
-  curl https://pyenv.run | bash
+  curl -fsSL https://pyenv.run | bash
   export PYENV_ROOT="$HOME/.pyenv"
   [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
   eval "$(pyenv init -)"

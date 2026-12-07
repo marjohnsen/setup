@@ -15,7 +15,7 @@ configure_kitty() {
 
 configure_theme() {
   mkdir -p "$HOME/.config/kitty"
-  curl https://raw.githubusercontent.com/dexpota/kitty-themes/master/themes/gruvbox_dark.conf >"$HOME/.config/kitty/theme.conf"
+  curl -fsSL https://raw.githubusercontent.com/dexpota/kitty-themes/master/themes/gruvbox_dark.conf >"$HOME/.config/kitty/theme.conf"
 }
 
 install_kitty

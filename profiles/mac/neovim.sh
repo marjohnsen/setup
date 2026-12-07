@@ -11,9 +11,6 @@ brew_install() {
 
 install_dependencies() {
   pipx install --force jupytext
-
-  # Earlier runs used sudo and left a root-owned module behind.
-  sudo rm -rf "$(npm root -g)/neovim"
   npm install -g neovim
 }
 
