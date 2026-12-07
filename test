@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# test - static checks for the profile scripts. Nothing is installed or changed.
+#
+# For each profiles/<profile>/<script>.sh:
+#   - the syntax is valid (bash -n)
+#   - each "# deps:" entry is a script in the same profile
+#   - each sourced "$SETUP_TOOLS/<file>" exists
+#   - shellcheck reports no warnings or errors (skipped if shellcheck is not installed)
+
+set -uo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
+failures=0
+fail() {
+  echo "FAIL: $*" >&2
+  failures=$((failures + 1))
+}
+
+scripts=(profiles/*/*.sh)
+if [[ ! -e ${scripts[0]} ]]; then
+  echo "test: no profile scripts found" >&2
+  exit 1
+fi
+
+for script in "${scripts[@]}"; do
+  profile=$(dirname "$script")
+
+  bash -n "$script" || fail "$script: syntax error"
+
+  for dep in $(sed -n 's/^# deps://p' "$script"); do
+    [[ -f $profile/$dep.sh ]] || fail "$script: dependency '$dep' is not a script in $profile"
+  done
+
+  for tool in $(sed -n 's|^source "\$SETUP_TOOLS/\(.*\)"$|\1|p' "$script"); do
+    [[ -f tools/$tool ]] || fail "$script: sourced file tools/$tool does not exist"
+  done
+done
+
+lint=""
+if command -v shellcheck >/dev/null; then
+  shellcheck --severity=warning --external-sources --source-path=tools "${scripts[@]}" ||
+    fail "shellcheck reported problems"
+else
+  lint=" (lint skipped: shellcheck is not installed)"
+fi
+
+if ((failures)); then
+  printf '\033[1;31m✘ Tests failed: %d check(s) failed\033[0m\n' "$failures" >&2
+  exit 1
+fi
+printf '\033[1;32m✔ Tests passed: %d profile scripts checked%s\033[0m\n' "${#scripts[@]}" "$lint"

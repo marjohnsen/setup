@@ -5,6 +5,7 @@
 #   profiles/<profile>/<script>.sh   setup scripts; optional "# deps: a b" line
 #   dotfiles/<app>/                  configs shared by all profiles
 #   tools/                           helpers the scripts can source
+#   test                             static checks; must pass before any script runs
 
 set -euo pipefail
 
@@ -104,6 +105,8 @@ profile="$SETUP_ROOT/profiles/$name"
 for app in "$@"; do
   resolve "$app"
 done
+
+bash "$SETUP_ROOT/test" || die "tests failed, no script was run"
 
 echo "Run order:$order"
 read -r -p "Proceed? [y/N] " answer || true
