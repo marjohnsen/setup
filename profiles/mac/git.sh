@@ -9,7 +9,7 @@ NEW_KEYS=false
 ask_identity() {
   ask GIT_NAME "Git user name" "$(git config --global user.name 2>/dev/null)"
   ask WORK_EMAIL "Work email" "$(git config --global user.email 2>/dev/null)"
-  ask PRIVATE_EMAIL "Private email"
+  ask PRIVATE_EMAIL "Private email" "$(git config --global setup.privateEmail 2>/dev/null)"
 }
 
 setup_ssh_keys() {
@@ -87,6 +87,8 @@ setup_ssh_agent() {
 setup_git_config() {
   git config --global user.name "$GIT_NAME"
   git config --global user.email "$WORK_EMAIL"
+  # Not used by git. Stored so the next run can offer it as the default.
+  git config --global setup.privateEmail "$PRIVATE_EMAIL"
   git config --global core.editor "nvim"
   git config --global merge.tool nvimdiff
   git config --global mergetool.nvimdiff.cmd "nvim -d \$LOCAL \$REMOTE \$BASE \$MERGED"

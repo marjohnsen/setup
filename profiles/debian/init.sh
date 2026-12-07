@@ -40,7 +40,7 @@ apt_install() {
   # CLI utils
   sudo apt-get install -y wget curl git unzip xz-utils tmux ripgrep fd-find fzf
   # Development tools
-  sudo apt-get install -y build-essential pkg-config pipx nodejs npm
+  sudo apt-get install -y build-essential pkg-config nodejs npm
 }
 
 ask_identity() {

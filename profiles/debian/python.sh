@@ -7,14 +7,16 @@ install_build_dependencies() {
   sudo apt-get update
   sudo apt-get install -y libssl-dev zlib1g-dev \
     libbz2-dev libreadline-dev libsqlite3-dev libncurses-dev \
-    tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
+    tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev pipx
 }
 
+# Install pyenv if it is missing, then update it. Installed Python versions and virtualenvs are kept.
 install_pyenv() {
-  rm -rf "$HOME/.pyenv"
-  curl -fsSL https://pyenv.run | bash
   export PYENV_ROOT="$HOME/.pyenv"
-  [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+  if [[ ! -x $PYENV_ROOT/bin/pyenv ]]; then
+    curl -fsSL https://pyenv.run | bash
+  fi
+  export PATH="$PYENV_ROOT/bin:$PATH"
   eval "$(pyenv init -)"
   eval "$(pyenv virtualenv-init -)"
   pyenv update
@@ -22,7 +24,7 @@ install_pyenv() {
 
 install_latest_stable() {
   latest_stable=$(pyenv install --list | grep -E '^\s*3\.[0-9]+\.[0-9]+$' | tail -1 | xargs)
-  pyenv install "$latest_stable"
+  pyenv install --skip-existing "$latest_stable"
   pyenv global "$latest_stable"
 }
 

@@ -25,7 +25,7 @@ install_dependencies() {
     lua5.1 \
     liblua5.1-0-dev
 
-  pipx install jupytext markitdown && pipx ensurepath
+  pipx install --force jupytext markitdown && pipx ensurepath
 
   sudo npm install -g neovim
 }

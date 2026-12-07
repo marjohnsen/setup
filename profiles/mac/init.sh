@@ -26,5 +26,10 @@ brew_install() {
   brew_reinstall --cask firefox font-jetbrains-mono-nerd-font
 }
 
+update_npm() {
+  npm install -g npm@latest
+}
+
 install_brew
 brew_install
+update_npm
