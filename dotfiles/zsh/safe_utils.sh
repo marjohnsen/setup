@@ -309,8 +309,16 @@ _safe_overwrite() (
     if [[ $op == cp && -d $dest && ! -L $dest ]]; then roots+=("$dest"); fi
   done
   if [ "${#roots[@]}" -gt 0 ]; then
-    command find "${roots[@]}" -name "*$suffix" -prune \
-      -exec "$mover" --backup=numbered -t "$opdir" -- {} + || {
+    # The suffix is only necessary in place; the waste copy gets the original name.
+    # shellcheck disable=SC2016
+    command find "${roots[@]}" -name "*$suffix" -prune -exec sh -c '
+      mover=$1 opdir=$2 suffix=$3 rc=0
+      shift 3
+      for file; do
+        name=${file##*/}
+        "$mover" --backup=numbered -T -- "$file" "$opdir/${name%"$suffix"}" || rc=1
+      done
+      exit "$rc"' sh "$mover" "$opdir" "$suffix" {} + || {
         printf '%s: could not move all backups ending in %s to %s\n' "$op" "$suffix" "$opdir" >&2
         rc=1
       }
