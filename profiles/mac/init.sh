@@ -22,7 +22,7 @@ install_brew() {
 brew_install() {
   brew upgrade
 
-  brew_reinstall git wget curl ripgrep fd fzf node gnu-sed
+  brew_reinstall git wget curl ripgrep fd fzf node gnu-sed coreutils
   brew_reinstall --cask firefox font-jetbrains-mono-nerd-font
 }
 

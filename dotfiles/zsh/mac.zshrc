@@ -56,3 +56,6 @@ export MANROFFOPT="-c"
 
 # gnu sed
 export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
+
+# Safe file utils (path relative to this file; :A resolves the ~/.zshrc symlink)
+source "${${(%):-%x}:A:h}/safe_utils.sh"

@@ -39,3 +39,6 @@ function nvimvenv {
 
 alias nvim=nvimvenv
 alias vi=nvim
+
+# Safe file utils (path relative to this file; :A resolves the ~/.zshrc symlink)
+source "${${(%):-%x}:A:h}/safe_utils.sh"
