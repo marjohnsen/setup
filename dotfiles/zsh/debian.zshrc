@@ -39,9 +39,3 @@ function nvimvenv {
 
 alias nvim=nvimvenv
 alias vi=nvim
-
-# rmw: "rm" moves to the waste folder, "purge" deletes permanently.
-if command -v rmw >/dev/null; then
-  alias rm=rmw
-  alias purge='command rm'
-fi
